@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>I’m Sorry</title>
+<meta name="claude:search" content="A sincere apology page. A message asks for forgiveness with Yes and No buttons. Each time No is clicked, another popup appears with a heartfelt line or promise and the same question. Soft pink card design with stacking dialogs.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff0f3;--card:#fff;--text:#4a1f2b;--accent:#e63e6d;--muted:#8a5a66;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1015;--card:#2b1820;--text:#ffe3ea;--accent:#ff6b94;--muted:#c99aa8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1015;--card:#2b1820;--text:#ffe3ea;--accent:#ff6b94;--muted:#c99aa8;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url("bg.jpg") center/cover no-repeat,var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card{background:var(--card);border-radius:20px;padding:28px 24px;width:min(92vw,380px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+h1{margin:.2em 0;font-size:1.6rem}
+p{color:var(--muted);line-height:1.5}
+.row{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:18px}
+button{font:inherit;border:0;border-radius:12px;padding:12px 20px;cursor:pointer}
+.yes{background:var(--accent);color:#fff;font-weight:700;transform-origin:center;transition:transform .2s}
+.no{background:transparent;color:var(--muted);border:1px solid var(--muted)}
+.pop{position:fixed;z-index:10;background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:20px;width:min(80vw,300px);text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.3);animation:in .2s ease-out}
+@keyframes in{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.big{font-size:3.5rem}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lang{background:transparent;color:var(--text);border:1px solid var(--accent);padding:8px 6px;font-size:.85rem}
+#mus{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:20;background:var(--card);color:var(--text);border-radius:999px;padding:8px 12px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+</style>
+</head>
+<body>
+<button id="mus" aria-label="Toggle music">🔇</button>
+<div class="card" id="card">
+  <div class="big">💔</div>
+  <h1 id="title">I’m sorry</h1>
+  <p id="msg">I lied to you, and I know that hurt you. You deserved the truth. Can you forgive me?</p>
+  <div class="row">
+    <button class="yes" id="yes">Yes, I forgive you 💖</button>
+    <button class="no" id="no">No</button>
+  </div>
+</div>
+<script>
+const lines=[
+"I lied, and I’m truly sorry. You deserved the truth.",
+"I know I broke your trust.",
+"I’m not making excuses.",
+"I should have been honest from the start.",
+"I’ll be honest with you, even when it’s hard.",
+"I’ll listen more, not just hear you.",
+"I’ll change my habits. I mean it.",
+"I’ll think before I react.",
+"I hurt you, and I hate that.",
+"I want to earn your trust back.",
+"I’ll be patient while you heal.",
+"I’ll show it with actions, not just words.",
+"No more hiding things from you.",
+"I’ll make more time for us.",
+"You mean so much to me.",
+"Ask me anything. I’ll answer honestly.",
+"I’ll say sorry sooner next time.",
+"I know words aren’t enough.",
+"I want to be the person you deserve.",
+"I’m grateful for every chance you give me.",
+"I care about you more than my pride.",
+"I’m not going anywhere.",
+"I’ll keep trying until you believe me.",
+"Thank you for hearing me out.",
+"Are you sure? 🥹",
+"Please? I’ll bring snacks 🍫",
+"Pretty please? 🐶",
+"Look at my sad puppy face 🐕",
+"I’ll do the dishes for a week 🍽️",
+"I’ll buy you your favorite dessert 🍰",
+"I’ll watch your favorite show with you 📺",
+"My heart just did a little crack 💔",
+"You’re too kind to say no 🥰",
+"I’ll plan the whole date night 🌹",
+"I’ll send you memes every day 😂",
+"Think of all the hugs you’re missing 🤗",
+"I’ll apologize in 12 languages 🌍",
+"Even the Yes button is getting bigger 👀",
+"Okay but what if you just said yes? 💕"
+];
+const shuffle=a=>a.sort(()=>Math.random()-.5);
+const sincere=shuffle(lines.slice(0,24));
+const playful=lines.slice(24);
+const order=sincere.slice(0,5).concat(shuffle(sincere.slice(5).concat(playful)));
+lines.length=0;
+lines.push(...order);
+let count=0, scale=1;
+const yesBtn=document.getElementById('yes');
+function grow(){
+  const t=Math.min(count/20,1), e=t*t;
+  if(!grow.b){
+    const r=yesBtn.getBoundingClientRect();grow.b=r;
+    const ph=document.createElement('span');ph.style.cssText='display:inline-block;width:'+r.width+'px;height:'+r.height+'px';
+    yesBtn.parentNode.insertBefore(ph,yesBtn);
+    grow.fs=parseFloat(getComputedStyle(yesBtn).fontSize);
+    Object.assign(yesBtn.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:'0',zIndex:5,display:'flex',alignItems:'center',justifyContent:'center',transition:'all .4s ease'});
+    void yesBtn.offsetWidth;
+  }
+  const r=grow.b,W=innerWidth,H=innerHeight;
+  const w=r.width+(W*.94-r.width)*e, h=r.height+(H*.88-r.height)*e;
+  const cx=r.left+r.width/2+(W/2-(r.left+r.width/2))*e, cy=r.top+r.height/2+(H/2-(r.top+r.height/2))*e;
+  yesBtn.style.width=w+'px';yesBtn.style.height=h+'px';
+  yesBtn.style.left=(cx-w/2)+'px';yesBtn.style.top=(cy-h/2)+'px';
+  yesBtn.style.fontSize=(grow.fs+(Math.min(W*.1,48)-grow.fs)*e)+'px';
+  scale=1+e*.8;
+}
+function celebrate(){
+  document.querySelectorAll('.pop').forEach(p=>p.remove());
+  document.getElementById('card').innerHTML='<div class="big">💖</div><h1>Thank you</h1><p>I don’t take this lightly. I’ll prove it with my actions.</p>';
+}
+function spawn(){
+  const d=document.createElement('div');
+  d.className='pop';
+  d.style.left=Math.random()*(innerWidth-300>0?innerWidth-300:10)+'px';
+  d.style.top=(60+Math.random()*Math.max(innerHeight-300,20))+'px';
+  d.innerHTML='<p style="margin:0 0 12px;color:var(--text);font-weight:600">'+lines[count%lines.length]+'</p><div class="row" style="margin-top:0"><button class="yes">Forgive me 💖</button><button class="no">No</button></div>';
+  d.querySelector('.yes').onclick=celebrate;
+  d.querySelector('.yes').style.transform='scale('+Math.min(scale,1.8)+')';
+  if(lines[count%lines.length].includes('12 languages'))langPopup(d);
+  d.querySelector('.no').onclick=()=>{count++;grow();spawn()};
+  document.body.appendChild(d);
+}
+function langPopup(d){
+  const L=[['English','I’m sorry'],['Español','Lo siento'],['Français','Je suis désolé'],['Deutsch','Es tut mir leid'],['Italiano','Mi dispiace'],['Português','Desculpa'],['हिन्दी','मुझे माफ़ करना'],['日本語','ごめんなさい'],['한국어','미안해요'],['العربية','أنا آسف'],['中文','对不起'],['Türkçe','Özür dilerim']];
+  d.style.width='min(90vw,340px)';
+  d.innerHTML='<p style="margin:0 0 4px;color:var(--text);font-weight:600">I’ll apologize in 12 languages 🌍</p><p style="margin:0 0 10px;font-size:.85rem">Tap the one you accept</p><div class="langs">'+L.map(x=>'<button class="lang" title="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="row" style="margin-top:12px"><button class="no">No</button></div>';
+  d.querySelectorAll('.lang').forEach(b=>b.onclick=celebrate);
+  d.querySelector('.no').onclick=()=>{count++;grow();spawn()};
+}
+let ac,master,timer,musicOn=false,started=false;
+const mus=document.getElementById('mus');
+const chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
+function note(f,t,dur,v){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.1)}
+const song=new Audio("song.mp3");song.loop=true;song.volume=.7;
+function startMusic(){if(musicOn)return;musicOn=true;song.play().catch(()=>{musicOn=false;mus.textContent="🔇"});mus.textContent="🔊"}
+function stopMusic(){musicOn=false;song.pause();mus.textContent="🔇"}
+mus.onclick=()=>{started=true;musicOn?stopMusic():startMusic()};
+document.addEventListener('pointerdown',e=>{if(!started&&e.target!==mus){started=true;try{startMusic()}catch(_){}}});
+yesBtn.onclick=celebrate;
+document.getElementById('no').onclick=()=>{count++;grow();spawn()};
+</script>
+</body>
+</html>
